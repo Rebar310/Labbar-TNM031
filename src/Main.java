@@ -20,6 +20,7 @@ public class Main {
         // Testmeddelande
         BigInteger message = BigInteger.valueOf(42);
         //String message = "Hello Bob";
+        // Kvar att fixa är så att man kan skicka in ett textmeddelande
 
         BigInteger encrypted = encrypt(message, e, n);
         BigInteger decrypted = decrypt(encrypted, d, n);
