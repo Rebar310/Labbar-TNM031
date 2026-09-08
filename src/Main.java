@@ -98,7 +98,6 @@ public class Main {
     // Generate public and private keys 
     public static BigInteger[] generateKeys(){
 
-
         BigInteger p = BigInteger.valueOf(53); //Theese values we got from the pdf
         BigInteger q = BigInteger.valueOf(41);
 
