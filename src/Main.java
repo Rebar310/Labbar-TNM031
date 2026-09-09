@@ -3,11 +3,9 @@ import java.math.BigInteger; // Getting the BigInteger libarary
 
 
 public class Main {
-
     public static void main(String[] args) throws Exception {
         //System.out.println("Hello, World!");
-
-        BigInteger[] keys = generateKeys(); //generates array with keys
+        BigInteger[] keys = generateKeys();
 
         BigInteger n = keys[0];
         BigInteger e = keys[1];
@@ -31,7 +29,7 @@ public class Main {
         // Divide the number into blocks of 3 digits
         int numberOfBlocks = (numberMessage.length() + 2) / 3;
 
-        BigInteger[] blocks = new BigInteger[numberOfBlocks]; // array to store all blocks
+        BigInteger[] blocks = new BigInteger[numberOfBlocks];
 
         // We save the original length of each block
         // because BigInteger removes leading zeroes
@@ -98,8 +96,8 @@ public class Main {
     // Generate public and private keys 
     public static BigInteger[] generateKeys(){
 
-        BigInteger p = BigInteger.valueOf(53); //Theese values we got from the pdf
-        BigInteger q = BigInteger.valueOf(41); // but maybe it should generete diffrent primes
+        BigInteger p = BigInteger.valueOf(53); //These values we got from the pdf
+        BigInteger q = BigInteger.valueOf(41);
 
         // n = p * q
         BigInteger n = p.multiply(q);
@@ -128,9 +126,6 @@ public class Main {
     public static BigInteger decrypt(BigInteger encrypted,BigInteger d,BigInteger n){
         return encrypted.modPow(d, n);
     }
-
-
-    // maybe we should have used BigInteger c = new BigInteger(s.getBytes());
 
     // Convert text to numbers: A = 01, B = 02 , Space = 00
     public static String textToNumbers(String message) {
