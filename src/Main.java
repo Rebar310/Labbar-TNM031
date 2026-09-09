@@ -7,7 +7,7 @@ public class Main {
     public static void main(String[] args) throws Exception {
         //System.out.println("Hello, World!");
 
-        BigInteger[] keys = generateKeys();
+        BigInteger[] keys = generateKeys(); //generates array with keys
 
         BigInteger n = keys[0];
         BigInteger e = keys[1];
@@ -31,7 +31,7 @@ public class Main {
         // Divide the number into blocks of 3 digits
         int numberOfBlocks = (numberMessage.length() + 2) / 3;
 
-        BigInteger[] blocks = new BigInteger[numberOfBlocks];
+        BigInteger[] blocks = new BigInteger[numberOfBlocks]; // array to store all blocks
 
         // We save the original length of each block
         // because BigInteger removes leading zeroes
@@ -99,7 +99,7 @@ public class Main {
     public static BigInteger[] generateKeys(){
 
         BigInteger p = BigInteger.valueOf(53); //Theese values we got from the pdf
-        BigInteger q = BigInteger.valueOf(41);
+        BigInteger q = BigInteger.valueOf(41); // but maybe it should generete diffrent primes
 
         // n = p * q
         BigInteger n = p.multiply(q);
@@ -128,6 +128,9 @@ public class Main {
     public static BigInteger decrypt(BigInteger encrypted,BigInteger d,BigInteger n){
         return encrypted.modPow(d, n);
     }
+
+
+    // maybe we should have used BigInteger c = new BigInteger(s.getBytes());
 
     // Convert text to numbers: A = 01, B = 02 , Space = 00
     public static String textToNumbers(String message) {
