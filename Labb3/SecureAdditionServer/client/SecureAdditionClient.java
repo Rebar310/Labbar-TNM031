@@ -10,10 +10,16 @@ public class SecureAdditionClient {
 	private int port;
 	// This is not a reserved port number 
 	static final int DEFAULT_PORT = 8189;
-	static final String KEYSTORE = "LIUkeystore.ks";
-	static final String TRUSTSTORE = "LIUtruststore.ks";
-	static final String KEYSTOREPASS = "123456";
-	static final String TRUSTSTOREPASS = "abcdef";
+
+	//static final String KEYSTORE = "LIUkeystore.ks";
+	static final String KEYSTORE = "RebeccaAlexkeystore.ks"; // lagt till en egen keystore
+	static final String TRUSTSTORE = "RebeccaAlextruststore.ks";
+	//static final String TRUSTSTORE = "LIUtruststore.ks";
+
+	//static final String KEYSTOREPASS = "123456";
+	static final String KEYSTOREPASS = "lab3keystore"; //lösen till vår egna keystore
+	static final String TRUSTSTOREPASS = "lab3truststore";
+	//static final String TRUSTSTOREPASS = "abcdef";
   
 	
 	// Constructor @param host Internet address of the host where the server is located
