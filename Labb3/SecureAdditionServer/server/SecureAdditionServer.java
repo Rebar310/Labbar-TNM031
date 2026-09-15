@@ -2,10 +2,9 @@
 // An example class that uses the secure server socket class
 
 import java.io.*;
-import java.net.*;
-import javax.net.ssl.*;
 import java.security.*;
 import java.util.StringTokenizer;
+import javax.net.ssl.*;
 
 
 public class SecureAdditionServer {
@@ -45,6 +44,9 @@ public class SecureAdditionServer {
 			SSLServerSocketFactory sslServerFactory = sslContext.getServerSocketFactory();
 			SSLServerSocket sss = (SSLServerSocket) sslServerFactory.createServerSocket( port );
 			sss.setEnabledCipherSuites( sss.getSupportedCipherSuites() );
+
+			sss.setNeedClientAuth(true); //fixar autensiering
+
 			
 			System.out.println("\n>>>> SecureAdditionServer: active ");
 			SSLSocket incoming = (SSLSocket)sss.accept();

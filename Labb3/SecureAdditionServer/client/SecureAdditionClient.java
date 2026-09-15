@@ -43,6 +43,9 @@ public class SecureAdditionClient {
 			SSLSocketFactory sslFact = sslContext.getSocketFactory();      	
 			SSLSocket client =  (SSLSocket)sslFact.createSocket(host, port);
 			client.setEnabledCipherSuites( client.getSupportedCipherSuites() );
+
+			client.startHandshake(); // Starta handshake kontroll innan vi skickar data
+
 			System.out.println("\n>>>> SSL/TLS handshake completed");
 
 			
