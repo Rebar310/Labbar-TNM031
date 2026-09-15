@@ -4,13 +4,44 @@ import java.io.InputStreamReader;
 import java.security.SecureRandom;
 
 public class Main2 {
+    // Encrypt a plain text message given one key, public key
+    public static BigInteger encrypt(BigInteger message,BigInteger e,BigInteger n){
+        return message.modPow(e, n);
+    }
 
+    // decrypt the ciphertext message given the other key, private key
+    public static BigInteger decrypt(BigInteger encrypted,BigInteger d,BigInteger n){
+        return encrypted.modPow(d, n);
+    }
+
+    public static int[] textToNumbers(String text){
+        // Ascii converter of message, case-sensitive.
+        int asciiMessage[] = new int[text.length()];
+        for (int i = 0; i < text.length(); i++){
+            int asciiValue = (int) text.charAt(i);
+            //System.out.println(i + " " + text.charAt(i) + " " + asciiValue); Print
+            asciiMessage[i] = asciiValue;
+        }
+
+        return asciiMessage;
+    }
+
+    public static String numbersToText(byte[] asciiMessage){
+        // Ascii converter of message, case-sensitive.
+        StringBuilder text = new StringBuilder();
+        for (byte i : asciiMessage){
+            char character = (char) i;
+            text.append(character);
+        }
+
+        return text.toString();
+    }
     public static void main(String[] args) {
             
     // to convert an integer b into a BigInteger
         String inputStr = null;
-        int bitLength = 128; // Arbitrary bit length, also bottleneck
-//  Bunch of math 
+        int bitLength = 8; // Arbitrary bit length
+
     // Generate random small primes for keys, using bitLength
         BigInteger p = BigInteger.probablePrime(bitLength , new SecureRandom());
         BigInteger q = BigInteger.probablePrime(bitLength , new SecureRandom());
@@ -24,7 +55,6 @@ public class Main2 {
                  .multiply(q.subtract(BigInteger.ONE));
 
         // Public exponent
-        //BigInteger e = BigInteger.valueOf(7); //Choosing arbitrarry small prime number for e, as in pdf
         BigInteger e;
         SecureRandom random = new SecureRandom(); // Find a random prime number e that is coprime to phi(n)
         do {
@@ -36,8 +66,6 @@ public class Main2 {
 
         // Private exponent: d ­­­≡ e mod phi, derive private key from public key
         BigInteger d = e.modInverse(phi);
-        //System.out.println("p = " + p);
-        //System.out.println("q = " + q);
 
     // 	to read a string from keyboard
         System.out.println("Enter a Message to encrypt and decrypt: ");
@@ -49,31 +77,24 @@ public class Main2 {
             System.out.println("Error reading input");
         }
 
-    // 	to convert a string s into a BigInteger
-        BigInteger inputMessage = new BigInteger(1, inputStr.getBytes());
+        // Convert the input to ASCII values and process one character at a time.
+        int[] asciiValues = textToNumbers(inputStr);
+        StringBuilder encryptedOutput = new StringBuilder();
+        StringBuilder decryptedOutput = new StringBuilder();
 
-        
-    //  Ecryption & Decryption
-        BigInteger secretMessage = encrypt(inputMessage, e, n);
-        BigInteger decryptedMessage = decrypt(secretMessage, d, n);
-        //System.out.println("Decrypted Message: " + decryptedMessage);
-    
-    // to convert a BigInteger back to a string	
-        String outputStr = new String(decryptedMessage.toByteArray());
+        for (int value : asciiValues) {
+            BigInteger characterMessage = BigInteger.valueOf(value);
+            BigInteger encryptedCharacter = encrypt(characterMessage, e, n);
+            BigInteger decryptedCharacter = decrypt(encryptedCharacter, d, n);
+
+            encryptedOutput.append(encryptedCharacter).append(' ');
+            decryptedOutput.append((char) decryptedCharacter.intValue());
+        }
+
         System.out.println("Original Message: " + inputStr);
-        System.out.println("Encrypted Message: " + secretMessage);
-        System.out.println("Decrypted Message: " + outputStr);
+        System.out.println("Encrypted Message: " + encryptedOutput.toString().trim());
+        System.out.println("Decrypted Message: " + decryptedOutput);
 
     }
-    // Encrypt a plain text message given one key, public key
-    public static BigInteger encrypt(BigInteger message,BigInteger e,BigInteger n){
-        return message.modPow(e, n);
-    }
-
-    // decrypt the ciphertext message given the other key, private key
-    public static BigInteger decrypt(BigInteger encrypted,BigInteger d,BigInteger n){
-        return encrypted.modPow(d, n);
-    }
-
-    
+        
 }
