@@ -34,7 +34,9 @@ public class SecureAdditionClient {
 		socketOut.writeUTF(fileName);
 
 		// Read data from the file and send it to the server
-		FileInputStream fileInputStream = new FileInputStream("SecureAdditionServer/client/" + fileName + ".txt");
+		//FileInputStream fileInputStream = new FileInputStream("SecureAdditionServer/client/" + fileName + ".txt");
+		FileInputStream fileInputStream = new FileInputStream( fileName + ".txt");
+
 		byte[] fileData = fileInputStream.readAllBytes();
 		
 		socketOut.writeInt(fileData.length); // Send the length of the file data
@@ -69,9 +71,8 @@ public class SecureAdditionClient {
 			SSLSocket client =  (SSLSocket)sslFact.createSocket(host, port);
 
 			// Set encryption protocol
-			client.setEnabledCipherSuites( client.getSupportedCipherSuites() );
-			// Set the need for client authentication
-			client.setNeedClientAuth(true);
+			//client.setEnabledCipherSuites( client.getSupportedCipherSuites() ); //vilken kryptering som helst
+			client.setEnabledProtocols(new String[]{"TLSv1.3"}); // Sätter en stark kryptografinivå
 
 			client.startHandshake(); // Starta handshake kontroll innan vi skickar data
 
