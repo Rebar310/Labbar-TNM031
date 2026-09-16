@@ -1,8 +1,8 @@
 // A client-side class that uses a secure TCP/IP socket
-
 import java.io.*;
 import java.net.*;
 import java.security.KeyStore;
+import java.util.Scanner;
 import javax.net.ssl.*;
 
 public class SecureAdditionClient {
@@ -29,6 +29,24 @@ public class SecureAdditionClient {
 		this.port = port;
 	}
 	
+	//Upload file method
+	private void uploadFile(String fileName, DataOutputStream socketOut) throws IOException {
+		socketOut.writeUTF(fileName);
+
+		// Read data from the file and send it to the server
+		FileInputStream fileInputStream = new FileInputStream("SecureAdditionServer/client/" + fileName + ".txt");
+		byte[] fileData = fileInputStream.readAllBytes();
+		
+		socketOut.writeInt(fileData.length); // Send the length of the file data
+		socketOut.write(fileData); // Send the file data
+		socketOut.flush();
+
+		fileInputStream.close();
+
+		System.out.println("File uploaded successfully.");
+	}
+
+
   // The method used to start a client object
 	public void run() {
 		try {
@@ -47,24 +65,55 @@ public class SecureAdditionClient {
 			SSLContext sslContext = SSLContext.getInstance( "TLS" );
 			sslContext.init( kmf.getKeyManagers(), tmf.getTrustManagers(), null );
 			SSLSocketFactory sslFact = sslContext.getSocketFactory();      	
+
 			SSLSocket client =  (SSLSocket)sslFact.createSocket(host, port);
+
+			// Set encryption protocol
 			client.setEnabledCipherSuites( client.getSupportedCipherSuites() );
+			// Set the need for client authentication
+			client.setNeedClientAuth(true);
 
 			client.startHandshake(); // Starta handshake kontroll innan vi skickar data
 
 			System.out.println("\n>>>> SSL/TLS handshake completed");
 
+			// Client server 'sockets'
+			DataInputStream socketIn = new DataInputStream(client.getInputStream());
+			DataOutputStream socketOut = new DataOutputStream(client.getOutputStream());
 			
-			BufferedReader socketIn;
-			socketIn = new BufferedReader( new InputStreamReader( client.getInputStream() ) );
-			PrintWriter socketOut = new PrintWriter( client.getOutputStream(), true );
-			
+			System.out.println(">>> What service would you like to access?"+System.lineSeparator()+"-1(Uppload file)" + System.lineSeparator() + "-2(Download file)" + System.lineSeparator() + "-3(Delete file)");
+			Scanner myScanner = new Scanner(System.in);
+			int choice = myScanner.nextInt();
+			// Send choice to server
+			socketOut.writeInt(choice);
+			switch(choice){
+				case 1:
+					// Uppload file
+					System.out.println("Enter the file name to upload: ");
+					String fileName = myScanner.next();
+					uploadFile(fileName, socketOut);
+					break;
+				case 2:
+					// Download file
+					socketOut.writeUTF("2");
+					break;
+				case 3:
+					// Delete file
+					socketOut.writeUTF("3");
+					break;
+				default:
+					throw new Exception("Input a number between 1-3");
+			}
+			myScanner.close();
+
+			/*
 			String numbers = "1.2 3.4 5.6";
 			System.out.println( ">>>> Sending the numbers " + numbers+ " to SecureAdditionServer" );
 			socketOut.println( numbers );
 			System.out.println( socketIn.readLine() );
-
+			
 			socketOut.println ( "" );
+			*/
 		}
 		catch( Exception x ) {
 			System.out.println( x );

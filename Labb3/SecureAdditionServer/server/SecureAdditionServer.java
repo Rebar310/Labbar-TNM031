@@ -3,7 +3,6 @@
 
 import java.io.*;
 import java.security.*;
-import java.util.StringTokenizer;
 import javax.net.ssl.*;
 
 
@@ -22,6 +21,28 @@ public class SecureAdditionServer {
 	 */
 	SecureAdditionServer( int port ) {
 		this.port = port;
+	}
+
+	private void fileUpload(DataInputStream socketIn) throws IOException {
+		// Read the input value and file name from the client
+		String fileName = socketIn.readUTF();
+		//File newFile = new File("SecureAdditionServer/server/" + fileName + ".txt");
+		File newFile = new File(fileName + ".txt");
+
+		FileOutputStream fileOutputStream = new FileOutputStream(newFile);
+
+		// Read the length of the file data from the client
+		int fileLength = socketIn.readInt();
+
+		// Read the file data from the client
+		byte[] fileData = new byte[fileLength];
+		socketIn.readFully(fileData);
+
+		// Write the file data to the output stream
+		fileOutputStream.write(fileData);
+		fileOutputStream.close();
+
+		System.out.println("File uploaded successfully: " + fileName);
 	}
 	
 	/** The method that does the work for the class */
@@ -43,7 +64,8 @@ public class SecureAdditionServer {
 			sslContext.init( kmf.getKeyManagers(), tmf.getTrustManagers(), null );
 			SSLServerSocketFactory sslServerFactory = sslContext.getServerSocketFactory();
 			SSLServerSocket sss = (SSLServerSocket) sslServerFactory.createServerSocket( port );
-			sss.setEnabledCipherSuites( sss.getSupportedCipherSuites() );
+			//sss.setEnabledCipherSuites( sss.getSupportedCipherSuites() );
+			sss.setEnabledProtocols(new String[]{"TLSv1.3"});
 
 			sss.setNeedClientAuth(true); //fixar autensiering
 
@@ -51,23 +73,12 @@ public class SecureAdditionServer {
 			System.out.println("\n>>>> SecureAdditionServer: active ");
 			SSLSocket incoming = (SSLSocket)sss.accept();
 
-      BufferedReader in = new BufferedReader( new InputStreamReader( incoming.getInputStream() ) );
-			PrintWriter out = new PrintWriter( incoming.getOutputStream(), true );			
-			
-			String str;
-			while ( !(str = in.readLine()).equals("") ) {
-				double result = 0;
-				StringTokenizer st = new StringTokenizer( str );
-				try {
-					while( st.hasMoreTokens() ) {
-						Double d = new Double( st.nextToken() );
-						result += d.doubleValue();
-					}
-					out.println( "The result is " + result );
-				}
-				catch( NumberFormatException nfe ) {
-					out.println( "Sorry, your list contains an invalid number" );
-				}
+			DataInputStream in = new DataInputStream(incoming.getInputStream());
+			int choice = in.readInt();
+			if (choice == 1) {
+				fileUpload(in);
+			} else {
+				System.out.println("Unsupported service: " + choice);
 			}
 			incoming.close();
 		}
