@@ -67,6 +67,21 @@ public class SecureAdditionServer {
 		System.out.println("File was downloaded successfully: " + fileName);
 	}
 	
+	private void deleteFile(DataInputStream socketIn, DataOutputStream socketOut) throws IOException {
+		// Read the file name from the client
+		String fileName = socketIn.readUTF();
+		File fileToDelete = new File(fileName + ".txt");
+		
+		if (fileToDelete.exists()) {
+			fileToDelete.delete();
+			socketOut.writeBoolean(true); // Send success response to client
+			System.out.println("File was deleted successfully: " + fileName);
+		} else {
+			socketOut.writeBoolean(false); // Send failure response to client
+			System.out.println("File not found: " + fileName);
+		}
+	}
+
 	/** The method that does the work for the class */
 	public void run() {
 		try {
@@ -109,19 +124,8 @@ public class SecureAdditionServer {
 					break;
 				case 3:
 					// Delete file
-					String fileNameToDelete = in.readUTF();
-					File fileToDelete = new File(fileNameToDelete + ".txt");
-					if (fileToDelete.exists()) {
-						fileToDelete.delete();
-						out.writeBoolean(true); // Send success response to client
-						System.out.println("File was deleted successfully: " + fileNameToDelete);
-						break;
-					} else {
-						out.writeBoolean(false); // Send failure response to client
-						System.out.println("File not found: " + fileNameToDelete);
-
-						break;
-					}
+					deleteFile(in, out);
+					break;
 				default:
 					System.out.println("Unsupported service: " + choice);
 			}

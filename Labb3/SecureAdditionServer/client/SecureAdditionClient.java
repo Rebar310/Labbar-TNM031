@@ -66,6 +66,18 @@ public class SecureAdditionClient {
 		System.out.println("File downloaded successfully.");
 	}
 
+	//Delete file method
+	private void deleteFile(String fileName, DataOutputStream socketOut, DataInputStream socketIn) throws IOException {
+		// Send the file name to delete from the server
+		socketOut.writeUTF(fileName);
+
+		// Receive the response from the server
+		if(socketIn.readBoolean()) {
+			System.out.println("File deleted successfully: " + fileName);
+		} else {
+			System.out.println("File not found: " + fileName);
+		}
+	}
 
   // The method used to start a client object
 	public void run() {
@@ -122,12 +134,7 @@ public class SecureAdditionClient {
 					// Delete file
 					System.out.println("Enter the file name to delete: ");
 					String deleteFileName = myScanner.next();
-					socketOut.writeUTF(deleteFileName); 
-					if(socketIn.readBoolean()) {
-						System.out.println("File deleted successfully: " + deleteFileName);
-					} else {
-						System.out.println("File not found: " + deleteFileName);
-					}
+					deleteFile(deleteFileName, socketOut, socketIn);
 					break;
 				default:
 					throw new Exception("Input a number between 1-3");
