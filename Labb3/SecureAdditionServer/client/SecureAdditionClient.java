@@ -48,6 +48,24 @@ public class SecureAdditionClient {
 		System.out.println("File uploaded successfully.");
 	}
 
+	//Download file method
+	private void downloadFile(String fileName, DataOutputStream socketOut, DataInputStream socketIn) throws IOException {
+		// Send the file name to download from the server
+		socketOut.writeUTF(fileName);
+
+		// Receive the file data from the server
+		int fileLength = socketIn.readInt(); // Read the length of the file data
+		byte[] fileData = new byte[fileLength]; // Create a byte array to hold the file data
+		socketIn.readFully(fileData); // Read the file data
+
+		// Write the file data to a new file
+		FileOutputStream fileOutputStream = new FileOutputStream(fileName + "_downloaded.txt");
+		fileOutputStream.write(fileData);
+		fileOutputStream.close();
+
+		System.out.println("File downloaded successfully.");
+	}
+
 
   // The method used to start a client object
 	public void run() {
@@ -96,7 +114,9 @@ public class SecureAdditionClient {
 					break;
 				case 2:
 					// Download file
-					socketOut.writeUTF("2");
+					System.out.println("Enter the file name to download: ");
+					String downloadFileName = myScanner.next();
+					downloadFile(downloadFileName, socketOut, socketIn);
 					break;
 				case 3:
 					// Delete file

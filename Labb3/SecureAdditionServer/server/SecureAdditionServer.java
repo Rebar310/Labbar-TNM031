@@ -42,7 +42,29 @@ public class SecureAdditionServer {
 		fileOutputStream.write(fileData);
 		fileOutputStream.close();
 
-		System.out.println("File uploaded successfully: " + fileName);
+		System.out.println("File was uploaded successfully: " + fileName);
+	}
+
+	private void downloadFile(DataInputStream socketIn, DataOutputStream socketOut) throws IOException {
+		// Read the file name from the client
+		String fileName = socketIn.readUTF();
+
+		// Read the file data from the specified file
+		//FileInputStream fileInputStream = new FileInputStream("SecureAdditionServer/server/" + fileName + ".txt");
+		FileInputStream fileInputStream = new FileInputStream(fileName + ".txt");
+
+		byte[] fileData = fileInputStream.readAllBytes();
+		
+		// Send the length of the file data to the client
+		socketOut.writeInt(fileData.length);
+		
+		// Send the file data to the client
+		socketOut.write(fileData);
+		socketOut.flush();
+
+		fileInputStream.close();
+
+		System.out.println("File was downloaded successfully: " + fileName);
 	}
 	
 	/** The method that does the work for the class */
@@ -71,14 +93,22 @@ public class SecureAdditionServer {
 
 			
 			System.out.println("\n>>>> SecureAdditionServer: active ");
-			SSLSocket incoming = (SSLSocket)sss.accept();
+			SSLSocket incoming = (SSLSocket)sss.accept(); // Secured socket for the incoming connection
 
 			DataInputStream in = new DataInputStream(incoming.getInputStream());
+			DataOutputStream out = new DataOutputStream(incoming.getOutputStream()); // Secured input and output streams for the incoming connection
 			int choice = in.readInt();
-			if (choice == 1) {
-				fileUpload(in);
-			} else {
-				System.out.println("Unsupported service: " + choice);
+			switch (choice) {
+				case 1:
+					// Upload file
+					fileUpload(in);
+					break;
+				case 2:
+					// Download file
+					downloadFile(in, out);
+					break;
+				default:
+					System.out.println("Unsupported service: " + choice);
 			}
 			incoming.close();
 		}
