@@ -107,6 +107,21 @@ public class SecureAdditionServer {
 					// Download file
 					downloadFile(in, out);
 					break;
+				case 3:
+					// Delete file
+					String fileNameToDelete = in.readUTF();
+					File fileToDelete = new File(fileNameToDelete + ".txt");
+					if (fileToDelete.exists()) {
+						fileToDelete.delete();
+						out.writeBoolean(true); // Send success response to client
+						System.out.println("File was deleted successfully: " + fileNameToDelete);
+						break;
+					} else {
+						out.writeBoolean(false); // Send failure response to client
+						System.out.println("File not found: " + fileNameToDelete);
+
+						break;
+					}
 				default:
 					System.out.println("Unsupported service: " + choice);
 			}

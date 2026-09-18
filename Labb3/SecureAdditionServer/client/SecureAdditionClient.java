@@ -120,7 +120,14 @@ public class SecureAdditionClient {
 					break;
 				case 3:
 					// Delete file
-					socketOut.writeUTF("3");
+					System.out.println("Enter the file name to delete: ");
+					String deleteFileName = myScanner.next();
+					socketOut.writeUTF(deleteFileName); 
+					if(socketIn.readBoolean()) {
+						System.out.println("File deleted successfully: " + deleteFileName);
+					} else {
+						System.out.println("File not found: " + deleteFileName);
+					}
 					break;
 				default:
 					throw new Exception("Input a number between 1-3");
