@@ -48,7 +48,7 @@ public class SecureAdditionClient {
 		System.out.println("File uploaded successfully.");
 	}
 
-	//Download file method
+	//Download file method #######################################
 	private void downloadFile(String fileName, DataOutputStream socketOut, DataInputStream socketIn) throws IOException {
 		// Send the file name to download from the server
 		socketOut.writeUTF(fileName);
@@ -66,7 +66,7 @@ public class SecureAdditionClient {
 		System.out.println("File downloaded successfully.");
 	}
 
-	//Delete file method
+	//Delete file method #############################################
 	private void deleteFile(String fileName, DataOutputStream socketOut, DataInputStream socketIn) throws IOException {
 		// Send the file name to delete from the server
 		socketOut.writeUTF(fileName);
@@ -79,7 +79,7 @@ public class SecureAdditionClient {
 		}
 	}
 
-  // The method used to start a client object
+  // The method used to start a client object ##############################
 	public void run() {
 		try {
 			KeyStore ks = KeyStore.getInstance( "JCEKS" );
