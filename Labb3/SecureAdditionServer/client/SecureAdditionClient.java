@@ -112,7 +112,10 @@ public class SecureAdditionClient {
 			DataInputStream socketIn = new DataInputStream(client.getInputStream());
 			DataOutputStream socketOut = new DataOutputStream(client.getOutputStream());
 			
-			System.out.println(">>> What service would you like to access?"+System.lineSeparator()+"-1(Uppload file)" + System.lineSeparator() + "-2(Download file)" + System.lineSeparator() + "-3(Delete file)");
+			System.out.println(">>> What service would you like to access?"+System.lineSeparator()
+				+"-1(Uppload file)" + System.lineSeparator() 
+				+"-2(Download file)" + System.lineSeparator() 
+				+"-3(Delete file)");
 			Scanner myScanner = new Scanner(System.in);
 			int choice = myScanner.nextInt();
 			// Send choice to server
